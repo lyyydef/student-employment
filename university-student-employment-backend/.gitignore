@@ -1,0 +1,53 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.vscode/
+uploads/
+*.log
+.m2repo/
+.DS_Store
+
+# ═══════════════════════════════════════════════════════════════
+# AI 网关密钥：只提交模板，真实密钥绝不入库。
+#
+# 首选方式（推荐）：secrets.toml
+#   复制 employment-server/secrets.example.toml 为 secrets.toml 并填入真实 Key。
+#   应用启动时由 SecretsEnvironmentPostProcessor 自动读取，**无需环境变量**，
+#   也无需修改 application.yml。优先级：真实环境变量 > secrets.toml。
+#
+# 兼容方式（保留，便于 CI / 容器注入）：
+#   设置环境变量 AI_DEEPSEEK_KEY / AI_QWEN_KEY（会覆盖 secrets.toml）。
+#
+# ⚠️ 规则写法注意（实测过，别改错）：
+#    下面的 `!` 例外必须写成 **无前导斜杠** 的形式（`!secrets.example.toml`），
+#    这样才能在任意层级把模板"捞回来"。
+#    早期我用了 `**/secrets.toml` + `!secrets.example.toml` 的组合，
+#    并用 `git check-ignore` 的退出码判定，结论是错的——
+#    check-ignore 遇到否定规则时退出码仍有歧义（它报的是"最后匹配到哪条规则"）。
+#    判定忽略与否应当用 `git status --porcelain`（见 README 里的自检命令）。
+# ═══════════════════════════════════════════════════════════════
+/secrets.toml
+**/secrets.toml
+!secrets.example.toml
+!**/secrets.example.toml
+
+# 旧版的本地密钥文件（已由 secrets.toml 取代，保留忽略以免误提交）
+.env.local
+.env
+*.env.local
+
+# 工作区里的明文密钥文件（如智谱 GLM 的 glm-keys.txt）。
+# ⚠️ 该文件位于**仓库上一层的工作区**，本来就不在版本控制范围内；
+#    这里仍然写一条，防止有人把它复制进仓库后忘记忽略。
+glm-keys.txt
+**/glm-keys.txt
+*keys.txt
+!*.example.txt
+
+# 运行日志（含 AI 网关排查日志）
+logs/
+
+# AI 开发参考文档（不给 Gitee 推送）
+docs/
+*流程文档*

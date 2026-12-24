@@ -1,0 +1,157 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: employment-platform
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  # Migrations run in an explicit release step with separate database credentials.
+  flyway:
+    enabled: false
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/employment_platform?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+  sql:
+    init:
+      mode: ${SQL_INIT_MODE:never}
+      encoding: utf-8
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+  mvc:
+    # ⚠️ Spring MVC 异步请求默认超时 30s，而 AI 单次总预算是 60s。
+    #    不放开会被容器中途掐断：连接既不送达 [DONE] 也不关闭，客户端永久挂起
+    #    （实测症状，用 curl 与 Node 两套客户端复现过）。设为 90s 留足余量。
+    async:
+      request-timeout: 90s
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+employment:
+  sms:
+    provider: ${EMPLOYMENT_SMS_PROVIDER:disabled}
+    local-preview-key: ${EMPLOYMENT_SMS_LOCAL_PREVIEW_KEY:}
+    tencent:
+      secret-id: ${TENCENT_SMS_SECRET_ID:}
+      secret-key: ${TENCENT_SMS_SECRET_KEY:}
+      app-id: ${TENCENT_SMS_APP_ID:}
+      sign-name: ${TENCENT_SMS_SIGN_NAME:}
+      template-id: ${TENCENT_SMS_TEMPLATE_ID:}
+      region: ${TENCENT_SMS_REGION:ap-guangzhou}
+  jwt:
+    secret: ${EMPLOYMENT_JWT_SECRET}
+    access-token-expire-minutes: 120
+    refresh-token-expire-days: 7
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+      - http://localhost:8080
+  file:
+    upload-dir: ./uploads
+    max-size: 5MB
+  rate-limit:
+    max-per-minute: 10
+    # AI 端点是"交互式长连接"，10 次/分钟的 IP 级限流会误伤正常多轮对话；
+    # 真正的成本闸门是每用户限流（见 ai.gateway.rate-limit-per-minute），
+    # 这里放宽到 60 只用于挡脚本刷接口。
+    ai-max-per-minute: 60
+
+# ═══════════════════════════════════════════════════════════════
+# AI 网关（批次 1.5）
+# Key 由本地密钥文件注入（默认 secrets.toml，见 SecretsEnvironmentPostProcessor）；
+# 也支持真实环境变量覆盖。代码与 Git 仓库零明文。
+# 不配任何 Key 也能启动：各厂商 enabled=false，降级链自动收敛为 Mock。
+#
+# 降级链（AUTO）：DeepSeek → MiMo → SenseNova → Mock
+# ═══════════════════════════════════════════════════════════════
+ai:
+  gateway:
+    deepseek:
+      base-url: https://api.deepseek.com
+      model: deepseek-flash
+      api-key: ${AI_DEEPSEEK_KEY:}
+      disable-thinking: true
+    mimo:
+      base-url: https://api.xiaomimimo.com/v1
+      model: mimo-v2.6-flash
+      api-key: ${AI_MIMO_KEY:}
+      disable-thinking: true
+    # 商汤日日新 SenseNova 6.8 Flash Lite，替换原来的智谱 GLM。
+    # 协议仍是 OpenAI 兼容的 /chat/completions。配置键名沿用 glm，页面上显示为 SENSENOVA。
+    glm:
+      base-url: https://token.sensenova.cn/v1
+      model: sensenova-6.8-flash-lite
+      api-key: ${AI_SENSENOVA_KEY:${AI_GLM_KEY:}}
+      # 这个模型默认先输出思考。关掉后正文会立刻出现，思考过程不会占掉回答字数。
+      disable-thinking: true
+      max-tokens: 2048
+    # 连接 5s / 首 token 15s（即"判定厂商不可用"的阈值）/ 单次总预算 60s
+    zhipu:
+      base-url: https://open.bigmodel.cn/api/paas/v4
+      model: glm-4.7-flash
+      api-key: ${AI_ZHIPU_KEY:}
+      disable-thinking: true
+      max-tokens: 2048
+    modelscope:
+      base-url: https://api-inference.modelscope.cn/v1
+      model: ${AI_MODELSCOPE_MODEL:Qwen/Qwen3.8-Flash-Next}
+      api-key: ${AI_MODELSCOPE_KEY:}
+      max-tokens: 2048
+    connect-timeout: 5s
+    first-token-timeout: 15s
+    total-timeout: 60s
+    # 每用户每分钟 AI 调用上限
+    rate-limit-per-minute: 10
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: default
+      paths-to-match: /api/**
+      packages-to-scan: com.employment.controller
+
+knife4j:
+  enable: true
+  setting:
+    language: zh-CN
+    enable-swagger-models: true
+    enable-document-manage: true
+    swagger-model-name: 实体类列表
+    enable-version: false
+    enable-reload-cache-parameter: false
+    enable-after-script: false
+    enable-filter-multipart-api-method-type: POST
+    enable-filter-multipart-apis: false
+    enable-request-cache: true
+    enable-host: false
+    enable-host-text: localhost:8080
+    enable-home-custom: false
+    home-custom-path: ""
+    enable-search: true
+    enable-footer: false
+    enable-footer-custom: true
+    footer-custom-content: "大学生就业服务平台 | Powered by Knife4j"
+
+logging:
+  level:
+    com.employment: info
+  # 同时写文件：SSE 长连接相关的异常容易被控制台缓冲吞掉，
+  # 排查 AI 流问题时直接看 logs/employment.log 最省事
+  file:
+    name: logs/employment.log

@@ -1,0 +1,25 @@
+# 演示实例使用独立数据库和 JWT 密钥，由反向代理转发。
+server:
+  port: ${DEMO_PORT:18081}
+  address: 127.0.0.1
+
+spring:
+  datasource:
+    url: ${DEMO_DB_URL}
+    username: ${DEMO_DB_USERNAME}
+    password: ${DEMO_DB_PASSWORD}
+  sql:
+    init:
+      mode: never
+
+employment:
+  jwt:
+    secret: ${DEMO_JWT_SECRET}
+  cors:
+    allowed-origins: ${DEMO_CORS_ORIGINS:http://127.0.0.1:8089}
+  sms:
+    provider: inbox
+    demo-key: ${DEMO_SMS_OPERATOR_KEY}
+    demo-origin: ${DEMO_PUBLIC_ORIGIN:}
+  file:
+    upload-dir: ${DEMO_UPLOAD_DIR:./demo-uploads}

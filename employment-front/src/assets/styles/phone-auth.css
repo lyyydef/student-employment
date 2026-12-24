@@ -1,0 +1,30 @@
+/* Copyright (c) 2026 lyyydef | SPDX-License-Identifier: AGPL-3.0-only */
+.phone-auth { display: grid; gap: 15px; }
+.phone-auth :deep(.phone-field), .phone-field { display: grid; gap: 6px; }
+.phone-auth :deep(.phone-field label), .phone-field label {
+  color: var(--career-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.phone-auth :deep(.phone-field input), .phone-field input {
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  padding-inline: 12px;
+  border: 1px solid var(--career-line);
+  border-radius: 8px;
+  background: white;
+  color: var(--career-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.phone-auth :deep(.phone-field input:focus), .phone-field input:focus {
+  outline: 2px solid var(--career-focus);
+  outline-offset: 1px;
+}
+.phone-auth :deep(.phone-hint), .phone-hint {
+  margin: 0;
+  color: var(--career-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}

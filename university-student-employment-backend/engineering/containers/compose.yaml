@@ -1,0 +1,93 @@
+name: campus-employment
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: employment_platform
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}"
+      APP_DATABASE_PASSWORD: "${APP_DATABASE_PASSWORD:?Set APP_DATABASE_PASSWORD}"
+      MIGRATION_DATABASE_PASSWORD: "${MIGRATION_DATABASE_PASSWORD:?Set MIGRATION_DATABASE_PASSWORD}"
+      TZ: Asia/Shanghai
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$APP_DATABASE_PASSWORD\" mysql --protocol=tcp -h 127.0.0.1 -u employment_runtime employment_platform -Nse 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s
+    volumes:
+      - database:/var/lib/mysql
+      - ./mysql-init.sh:/docker-entrypoint-initdb.d/10-campus-users.sh:ro
+    networks: [storage]
+
+  migrate:
+    image: campus-employment-backend:local
+    pull_policy: never
+    entrypoint: ["java", "-Dloader.main=com.employment.migration.DatabaseMigration", "-cp", "/app/app.jar", "org.springframework.boot.loader.launch.PropertiesLauncher"]
+    command: ["migrate"]
+    environment:
+      MIGRATION_DB_URL: jdbc:mysql://mysql:3306/employment_platform?serverTimezone=Asia/Shanghai&sslMode=DISABLED&allowPublicKeyRetrieval=true
+      MIGRATION_DB_USER: employment_migrator
+      MIGRATION_DB_PASSWORD: "${MIGRATION_DATABASE_PASSWORD:?Set MIGRATION_DATABASE_PASSWORD}"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [storage]
+
+  backend:
+    image: campus-employment-backend:local
+    build:
+      context: ../../..
+      dockerfile: university-student-employment-backend/engineering/containers/backend.Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql:3306/employment_platform?serverTimezone=Asia/Shanghai&sslMode=DISABLED&allowPublicKeyRetrieval=true
+      DB_USERNAME: employment_runtime
+      DB_PASSWORD: "${APP_DATABASE_PASSWORD:?Set APP_DATABASE_PASSWORD}"
+      EMPLOYMENT_JWT_SECRET: "${EMPLOYMENT_JWT_SECRET:?Set EMPLOYMENT_JWT_SECRET}"
+      EMPLOYMENT_CORS_ORIGINS: "${CAMPUS_ORIGIN:-http://127.0.0.1:8088}"
+      EMPLOYMENT_SMS_PROVIDER: disabled
+      EMPLOYMENT_FILE_UPLOAD_DIR: /var/lib/campus-employment/uploads
+      AI_GLM_KEY: "${AI_GLM_KEY:-}"
+      AI_SENSENOVA_KEY: "${AI_SENSENOVA_KEY:-}"
+      AI_ZHIPU_KEY: "${AI_ZHIPU_KEY:-}"
+      AI_MODELSCOPE_KEY: "${AI_MODELSCOPE_KEY:-}"
+      AI_MODELSCOPE_MODEL: "${AI_MODELSCOPE_MODEL:-Qwen/Qwen3.8-Flash-Next}"
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SPRINGDOC_API_DOCS_ENABLED: 'false'
+      SPRINGDOC_SWAGGER_UI_ENABLED: 'false'
+      KNIFE4J_ENABLE: 'false'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v1/jobs?pageSize=1"]
+      interval: 6s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    restart: unless-stopped
+    volumes:
+      - uploads:/var/lib/campus-employment/uploads
+    networks: [web, storage]
+
+  frontend:
+    build:
+      context: ../../..
+      dockerfile: university-student-employment-backend/engineering/containers/frontend.Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    ports:
+      - "${CAMPUS_BIND_ADDRESS:-127.0.0.1}:${CAMPUS_HTTP_PORT:-8088}:80"
+    networks: [web]
+
+volumes:
+  database:
+  uploads:
+
+networks:
+  web:
+  storage:
+    internal: true

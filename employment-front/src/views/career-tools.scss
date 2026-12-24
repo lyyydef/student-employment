@@ -1,0 +1,42 @@
+/* Copyright (c) 2026 lyyydef | SPDX-License-Identifier: AGPL-3.0-only */
+.career-tools {
+  color: #172c42;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  h2,h3,h4,p { margin: 0; }
+  h2 { font-size: 21px; }
+  h3 { font-size: 17px; }
+  h4 { font-size: 14px; }
+  p, small { color: #526881; }
+  .box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #d9e6ef;
+    margin-top: 15px;
+    min-width: 0;
+  }
+  .line, .actions {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    .el-button + .el-button { margin-left: 0; }
+  }
+  .line { justify-content:space-between; }
+  .actions { margin-top:14px; }
+  .stats, .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr)); gap:14px; }
+  .stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .stats strong { display:block; font-size:24px; color:#1c604b; }
+  .scroll { overflow:auto; }
+  table { width:100%; text-align:left; border-collapse:collapse; margin-top:14px; }
+  td, th { border-bottom:1px solid #e2edf4; padding:12px; min-width:100px; }
+  th { background:#f3f8fc; color:#49617b; }
+  .money { color:#19644b; font-weight:700; font-size:17px; }
+  .hint { margin-top:12px; padding:12px; border-radius:6px; color:#315670; background:#f0f7fa; white-space:pre-wrap; }
+  @media(max-width:700px) {
+    .stats { grid-template-columns:1fr 1fr; gap:8px; }
+    .box { padding:14px; margin-top:10px; }
+    .grid { gap:0; }
+  }
+}

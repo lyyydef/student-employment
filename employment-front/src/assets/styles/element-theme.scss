@@ -1,0 +1,11 @@
+/* Copyright (c) 2026 lyyydef | SPDX-License-Identifier: AGPL-3.0-only */
+@use 'variables' as *;
+
+$control-colors: (
+  'primary': ('base': $primary),
+  'success': ('base': $status-green),
+  'warning': ('base': $warning),
+  'danger': ('base': $status-red),
+  'error': ('base': $status-red),
+  'info': ('base': $status-gray),
+);

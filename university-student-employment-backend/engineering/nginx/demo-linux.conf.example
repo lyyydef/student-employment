@@ -1,0 +1,21 @@
+# Install beside the main site. Reuse its $campus_upgrade map and campus-site.conf.
+# Replace the domain, certificate and both devices' public IP addresses.
+
+log_format campus_demo '$remote_addr [$time_local] "$request_method $uri" $status';
+
+server {
+    listen 443 ssl;
+    server_name demo.example.com;
+    ssl_certificate /etc/letsencrypt/live/demo.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/demo.example.com/privkey.pem;
+
+    root /srv/employment/demo;
+    set $campus_backend 127.0.0.1:18081;
+    access_log /var/log/nginx/campus-demo.log campus_demo;
+
+    allow 203.0.113.42;
+    allow 198.51.100.43;
+    deny all;
+
+    include /etc/nginx/snippets/campus-site.conf;
+}

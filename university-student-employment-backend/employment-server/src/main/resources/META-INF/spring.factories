@@ -1,0 +1,10 @@
+# ═══════════════════════════════════════════════════════════════
+# EnvironmentPostProcessor 注册文件
+#
+# ⚠️ 必须放在 META-INF/spring.factories：
+#    EnvironmentPostProcessor 在 ApplicationContext 刷新**之前**执行，
+#    那时还没有容器/Bean，所以它**不能**用 @Component 注册，
+#    只能靠这个工厂文件被 Spring Boot 发现。
+# ═══════════════════════════════════════════════════════════════
+org.springframework.boot.env.EnvironmentPostProcessor=\
+com.employment.config.SecretsEnvironmentPostProcessor

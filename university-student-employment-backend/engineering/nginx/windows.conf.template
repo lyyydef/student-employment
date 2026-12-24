@@ -1,0 +1,53 @@
+worker_processes 1;
+pid logs/campus.pid;
+error_log logs/campus-error.log warn;
+
+events {
+    worker_connections 512;
+}
+
+http {
+    include mime.types;
+    default_type application/octet-stream;
+    sendfile on;
+    server_tokens off;
+    map_hash_bucket_size 128;
+
+    map $http_upgrade $campus_upgrade {
+        default upgrade;
+        '' close;
+    }
+
+    log_format campus '$remote_addr [$time_local] "$request_method $uri" $status $body_bytes_sent';
+    access_log logs/campus-access.log campus;
+    include .env.sms-preview.conf;
+
+    server {
+        listen 127.0.0.1:8088;
+        server_name localhost;
+        root "@FRONTEND_DIST@";
+        set $campus_backend 127.0.0.1:8080;
+        proxy_set_header X-Campus-Local-Sms-Preview $campus_sms_preview_key;
+
+        location = /demo-sms { return 404; }
+        location ^~ /demo-sms/ { return 404; }
+        location ^~ /api/v1/demo-sms { return 404; }
+
+        include campus-site.conf;
+    }
+
+    server {
+        listen 127.0.0.1:8089;
+        @LAN_LISTEN@
+        server_name _;
+        root "@FRONTEND_DEMO_DIST@";
+        set $campus_backend 127.0.0.1:18081;
+        proxy_set_header X-Campus-Local-Sms-Preview "";
+
+        allow 127.0.0.1;
+        @LAN_ALLOW@
+        deny all;
+
+        include campus-site.conf;
+    }
+}

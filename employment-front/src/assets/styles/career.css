@@ -1,0 +1,37 @@
+/* Copyright (c) 2026 lyyydef | SPDX-License-Identifier: AGPL-3.0-only */
+.career-wrap {
+  width: min(100% - clamp(36px, 9vw, 144px), 1320px);
+  margin-inline: auto;
+}
+
+.career-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 19px;
+  background: var(--career-highlight);
+  color: var(--career-on-highlight);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.career-button:hover { background: var(--career-highlight-hover); color: var(--career-on-highlight); transform: translateY(-2px); }
+.career-button svg { width: 18px; height: 18px; flex: none; }
+.career-button:focus-visible, .portal a:focus-visible, .career-landing a:focus-visible,
+.career-landing button:focus-visible, .login-page a:focus-visible {
+  outline: 2px solid var(--career-focus);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .career-button { transition: none; }
+  .career-button:hover { transform: none; }
+}

@@ -1,0 +1,94 @@
+/* Copyright (c) 2026 lyyydef | SPDX-License-Identifier: AGPL-3.0-only */
+// Vite 将此文件注入 SCSS。全站色板与 mixin 写在这里，CSS 变量在 index.scss 发布。
+$night:            #0b1425;   // 门户与工作台导航
+$primary:          #1d2a43;   // 首页搜索按钮与工作台主操作
+$primary-hover:    #2e4263;
+$on-night-muted:   #aeb9cf;   // 深色导航的次要文字
+$accent:           #306742;   // 浅色界面的绿系强调文字
+$highlight:        #d9f978;   // 品牌青柠绿与当前菜单
+$highlight-hover:  #edffb9;
+$on-highlight:     #172218;
+$highlight-surface: #f2f9df;
+$surface:          #eaf5fc;   // 首页和工作台的浅色横幅
+$ink:              #112e45;
+
+$text-secondary: #425d72;
+$text-muted:     #536b7e;
+$border:         #d7e7ef;
+$border-light:   #e8f1f6;
+$bg-page:        #f4f9fc;
+
+// 业务状态独立于品牌强调色，状态标签同时保留文字。
+$status-blue:   #365e83;
+$status-green:  #266348;
+$warning:       #8a500f;
+$status-orange: $warning;
+$status-gray:   #626d7a;
+$status-red:    #a23d48;
+
+// 多系列图表需要不同色相，仍沿用控制台的低饱和度色板。
+$chart-steel: #596579;
+$chart-plum:  #695bab;
+$chart-earth: #926322;
+
+$dark-gradient: linear-gradient(135deg, $night, $primary);
+$ai-gradient: $dark-gradient;
+
+// —— 尺寸与阴影 ——
+$radius-sm: 6px;
+$radius:    10px;
+$radius-lg: 14px;
+$shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+$shadow:    0 4px 16px rgba(15, 23, 42, 0.08);
+$shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+// —— 布局尺寸（PC 三端骨架共用）——
+$aside-width:  220px;
+$header-height: 60px;
+$page-max:     1120px;
+
+// —— 断点 ——
+$bp-sm: 640px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;
+
+// —— 通用 mixin ——
+@mixin card {
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: $radius;
+}
+
+@mixin card-pad($pad: 16px) {
+  @include card;
+  padding: $pad;
+}
+
+/** 单行省略 */
+@mixin ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/** 多行省略（-webkit 内核通用实现，Chrome / Edge / Safari 均支持） */
+@mixin ellipsis-lines($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/** 页面内容容器：PC 端统一最大宽度与左右留白 */
+@mixin page-wrap($max: $page-max) {
+  max-width: $max;
+  margin: 0 auto;
+  padding: 0 16px;
+}

@@ -1,0 +1,14 @@
+server:
+  address: ${DEV_BIND_ADDRESS:127.0.0.1}
+spring:
+  config:
+    import:
+      - "optional:file:./.env.local[.properties]"
+      - "optional:file:./employment-server/.env.local[.properties]"
+      - "optional:file:./university-student-employment-backend/employment-server/.env.local[.properties]"
+  sql:
+    init:
+      mode: always
+logging:
+  level:
+    com.employment: debug

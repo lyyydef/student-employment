@@ -1,0 +1,99 @@
+name: Verify Campus Recruitment
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: campus-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: campus-regression-password
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --protocol=tcp --host=127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=24
+    env:
+      TEST_MYSQL_SERVER: jdbc:mysql://127.0.0.1:3306/
+      TEST_MYSQL_USER: root
+      TEST_MYSQL_PASSWORD: campus-regression-password
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: employment-front/package-lock.json
+      - name: Build production and demo frontend
+        working-directory: employment-front
+        run: |
+          npm ci
+          npm run build
+          npm run build:demo
+      - name: Run backend regression and migration checks
+        working-directory: university-student-employment-backend
+        run: mvn --batch-mode -DmysqlTests=true verify
+      - name: Keep test results
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: backend-test-results
+          path: university-student-employment-backend/employment-server/target/surefire-reports/TEST-*.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify container startup and migration
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          environment="$RUNNER_TEMP/campus-compose.env"
+          for name in MYSQL_ROOT_PASSWORD APP_DATABASE_PASSWORD MIGRATION_DATABASE_PASSWORD EMPLOYMENT_JWT_SECRET; do
+            printf '%s=%s\n' "$name" "$(openssl rand -hex 24)"
+          done > "$environment"
+          printf '%s\n' 'CAMPUS_HTTP_PORT=18111' 'CAMPUS_ORIGIN=http://127.0.0.1:18111' >> "$environment"
+          compose=(docker compose --env-file "$environment" -f university-student-employment-backend/engineering/containers/compose.yaml)
+          cleanup() {
+            status=$?
+            if [[ $status != 0 ]]; then
+              "${compose[@]}" logs --tail 80 mysql migrate backend frontend || true
+            fi
+            "${compose[@]}" down --volumes || true
+          }
+          trap cleanup EXIT
+          "${compose[@]}" config --quiet
+          "${compose[@]}" build backend frontend
+          "${compose[@]}" up --detach
+          base=http://127.0.0.1:18111
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --max-time 5 "$base/api/v1/jobs?pageSize=1" |
+            jq -e '.code == 200 and .data.total == 0'
+          curl -fsS "$base/api/v1/auth/login/options" | jq -e '.data.smsAvailable == false'
+          curl -fsS "$base/events" | grep -F '校园直聘'
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/demo-sms")" = 404
+          "${compose[@]}" run --rm migrate validate

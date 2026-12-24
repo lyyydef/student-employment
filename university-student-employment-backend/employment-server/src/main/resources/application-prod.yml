@@ -1,0 +1,18 @@
+spring:
+  sql:
+    init:
+      mode: never
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+employment:
+  jwt:
+    secret: ${EMPLOYMENT_JWT_SECRET}
+  cors:
+    allowed-origins: ${EMPLOYMENT_CORS_ORIGINS:http://localhost:5173}
+
+logging:
+  level:
+    com.employment: warn

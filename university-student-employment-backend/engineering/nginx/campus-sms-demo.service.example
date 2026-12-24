@@ -1,0 +1,18 @@
+[Unit]
+Description=Campus Recruitment SMS Demo
+After=network-online.target mysql.service
+Wants=network-online.target
+Requires=mysql.service
+
+[Service]
+Type=simple
+User=campus-sms-demo
+Group=campus-sms-demo
+WorkingDirectory=/var/lib/campus-sms-demo
+EnvironmentFile=/etc/campus-sms-demo/backend.env
+ExecStart=/usr/bin/java -Xms64m -Xmx256m -Duser.timezone=Asia/Shanghai -jar /opt/campus-sms-demo/app.jar --spring.profiles.active=demo --springdoc.api-docs.enabled=false --springdoc.swagger-ui.enabled=false --knife4j.enable=false
+Restart=on-failure
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

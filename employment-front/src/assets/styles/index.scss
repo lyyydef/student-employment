@@ -1,0 +1,356 @@
+/* Copyright (c) 2026 lyyydef | SPDX-License-Identifier: AGPL-3.0-only */
+@use 'sass:color';
+@use 'sass:map';
+@use '@/assets/styles/element-theme' as element;
+
+// 按需组件样式可以晚于全局样式加载。使用更具体的根选择器统一两套组件库。
+html:root {
+  --primary: #{$primary};
+  --primary-hover: #{$primary-hover};
+  --accent: #{$accent};
+  --surface: #{$surface};
+  --ink: #{$ink};
+  --warning: #{$warning};
+  --text-secondary: #{$text-secondary};
+  --text-muted: #{$text-muted};
+  --border: #{$border};
+  --bg-page: #{$bg-page};
+  --status-blue: #{$status-blue};
+  --status-green: #{$status-green};
+  --status-red: #{$status-red};
+
+  --career-night: #{$night};
+  --career-on-night-muted: #{$on-night-muted};
+  --career-ink: var(--ink);
+  --career-muted: var(--text-secondary);
+  --career-paper: var(--bg-page);
+  --career-line: var(--border);
+  --career-highlight: #{$highlight};
+  --career-highlight-hover: #{$highlight-hover};
+  --career-on-highlight: #{$on-highlight};
+  --career-focus: var(--primary);
+  --career-dark-gradient: #{$dark-gradient};
+  --ai-gradient: #{$ai-gradient};
+
+  --chart-steel: #{$chart-steel};
+  --chart-plum: #{$chart-plum};
+  --chart-earth: #{$chart-earth};
+  --chart-primary-fill: #{rgba($primary, .24)};
+  --chart-primary-wash: #{rgba($primary, .04)};
+  --chart-accent-wash: #{rgba($accent, .04)};
+
+  --shadow-sm: #{$shadow-sm};
+  --shadow: #{$shadow};
+  --shadow-lg: #{$shadow-lg};
+  --radius: #{$radius};
+
+  @each $role, $values in element.$control-colors {
+    $base: map.get($values, 'base');
+    --el-color-#{$role}: #{$base};
+    @each $level in 3, 5, 7, 8, 9 {
+      --el-color-#{$role}-light-#{$level}: #{color.mix(#fff, $base, $level * 10%)};
+    }
+    --el-color-#{$role}-dark-2: #{color.mix(#000, $base, 20%)};
+  }
+
+  --el-text-color-primary: #{$ink};
+  --el-text-color-regular: #{$ink};
+  --el-text-color-secondary: #{$text-secondary};
+  --el-text-color-placeholder: #{$text-muted};
+  --el-border-color: #{$border};
+  --el-border-color-light: #{$border};
+  --el-border-color-lighter: #{$border-light};
+  --el-fill-color-blank: #ffffff;
+  --el-fill-color-light: #{$bg-page};
+  --el-fill-color-lighter: #{$border-light};
+  --el-bg-color-page: #{$bg-page};
+
+  --van-primary-color: #{$primary};
+  --van-success-color: #{$status-green};
+  --van-warning-color: #{$warning};
+  --van-danger-color: #{$status-red};
+  --van-text-color: #{$ink};
+  --van-text-color-2: #{$text-secondary};
+  --van-text-color-3: #{$text-muted};
+  --van-background: #{$bg-page};
+  --van-border-color: #{$border};
+  --van-tag-default-color: #{$status-gray};
+
+  --el-border-radius-base: #{$radius-sm};
+  --el-font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
+}
+
+.el-button--primary:not(.is-plain, .is-link, .is-text, .is-disabled) {
+  --el-button-hover-bg-color: var(--primary-hover);
+  --el-button-hover-border-color: var(--primary-hover);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
+  font-size: 14px;
+  color: $ink;
+  background: $bg-page;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+// 细滚动条（桌面端观感）
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+
+  &:hover {
+    background: #94a3b8;
+  }
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+// ── 通用原子类（跨批次复用的小工具，避免各页面重复声明）──
+.flex-between {
+  @include flex-between;
+}
+.text-muted {
+  color: $text-secondary;
+}
+.text-xs {
+  font-size: 12px;
+}
+.mt8 {
+  margin-top: 8px;
+}
+.mt16 {
+  margin-top: 16px;
+}
+.w100p {
+  width: 100%;
+}
+
+// AI 徽章和按钮共享品牌深色。
+.ai-badge {
+  display: inline-block;
+  background: $ai-gradient;
+  color: #fff;
+  border-radius: $radius;
+  font-size: 12px;
+  line-height: 18px;
+  padding: 1px 8px;
+}
+
+.ai-btn {
+  background: $ai-gradient !important;
+  border: none !important;
+  color: #fff !important;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+// ── 打字机光标（AI 流式输出共用）──
+.ai-cursor {
+  display: inline-block;
+  animation: ai-blink 1s step-end infinite;
+  color: $accent;
+}
+
+@keyframes ai-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+// ── 路由切换过渡（骨架期先给出统一动效观感）──
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.18s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+// ════════════════════════════════════════════════════════
+// Element Plus 弹窗/对话框全局样式优化
+// 🎯 确保 MessageBox 和 Dialog 在所有页面显示一致
+// ════════════════════════════════════════════════════════
+
+// ── MessageBox（ElMessageBox.confirm/alert 等）──
+// 居中依赖 main.ts 引入的官方样式；这里只补外观，不再改定位。
+.is-message-box .el-overlay-message-box {
+  text-align: center;
+
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 0;
+    height: 100%;
+    vertical-align: middle;
+  }
+}
+
+.el-message-box {
+  display: inline-block;
+  width: min(420px, 100%);
+  max-width: 420px;
+  vertical-align: middle;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+
+  // 标题栏
+  .el-message-box__header {
+    padding: 16px 20px 12px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+    border-bottom: 1px solid #ebeef5;
+
+    .el-message-box__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #303133;
+    }
+  }
+
+  // 内容区
+  .el-message-box__content {
+    padding: 20px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+
+    .el-message-box__message {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #606266;
+      p {
+        margin: 0;
+      }
+    }
+
+    .el-message-box__status {
+      font-size: 24px;
+      margin-right: 12px;
+    }
+  }
+
+  // 按钮区
+  .el-message-box__btns {
+    padding: 12px 20px 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    .el-button {
+      min-width: 80px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+  }
+}
+
+// 自定义 Message Box 类（用于特殊场景）
+.admin-message-box {
+  .el-message-box__header {
+    background: linear-gradient(135deg, #fff7f0 0%, #ffe8d6 100%);
+  }
+}
+
+// ── Dialog（<el-dialog> 组件）──
+.el-dialog {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
+  // 标题栏
+  .el-dialog__header {
+    padding: 16px 20px;
+    margin: 0;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+    border-bottom: 1px solid #ebeef5;
+
+    .el-dialog__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #303133;
+    }
+
+    .el-dialog__headerbtn {
+      top: 16px;
+      right: 16px;
+      width: 28px;
+      height: 28px;
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 50%;
+      transition: all 0.2s;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.1);
+        transform: rotate(90deg);
+      }
+
+      .el-dialog__close {
+        color: #909399;
+        font-size: 14px;
+        font-weight: bold;
+      }
+    }
+  }
+
+  // 内容区
+  .el-dialog__body {
+    padding: 24px 20px;
+    color: #606266;
+    line-height: 1.6;
+  }
+
+  // 底部按钮区
+  .el-dialog__footer {
+    padding: 12px 20px 20px;
+    border-top: 1px solid #ebeef5;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    .el-button {
+      min-width: 80px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+  }
+}
+
+// 确保弹窗遮罩层正确显示
+.el-overlay {
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+}
